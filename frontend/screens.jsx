@@ -850,20 +850,25 @@ const SeriesDetailView = ({ series, ip, db, dispatch, onBack, setModal, density,
     </div>
   );
 
+  const activeLanguage = window.DogamI18n?.getLanguage?.() || "ko";
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
+    const matchesSearch = window.DogamI18n?.matchesSearch || ((values, query) => {
+      const needle = String(query || "").toLowerCase();
+      return values.some(v => String(v ?? "").toLowerCase().includes(needle));
+    });
     const list = allItems.filter(i => {
       if (ownedFilter === "owned" && !i.owned) return false;
       if (ownedFilter === "missing" && i.owned) return false;
       if (rarityFilter && i.rarity !== rarityFilter) return false;
       if (q) {
-        const hay = `${i.name || ""} ${i.character || ""} ${genNum(series.numberPattern, i.sequence)}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const num = genNum(series.numberPattern, i.sequence);
+        if (!matchesSearch([i.name, i.character, num, i.rarity, i.type, ...(i.tags || [])], q, activeLanguage)) return false;
       }
       return true;
     });
     return sortItemsByKey(list, sortKey, sortDir, () => ip, (it) => genNum(series.numberPattern, it.sequence));
-  }, [allItems, ownedFilter, rarityFilter, sortKey, sortDir, ip, series, search]);
+  }, [allItems, ownedFilter, rarityFilter, sortKey, sortDir, ip, series, search, activeLanguage]);
 
   // ── 그룹 보기 (동일 번호/이름·다른 레어도 묶기) ──────────
   const [expanded, setExpanded] = _useS(() => new Set());

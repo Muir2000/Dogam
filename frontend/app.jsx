@@ -53,7 +53,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 // 외관/표시 옵션 목록 — 설정 화면과 Tweaks 패널이 공유(중복 제거·단일 소스)
 const OPT_DENSITY  = [["compact", "조밀"], ["normal", "보통"], ["spacious", "여유"]];
 const OPT_VIEWMODE = [["grid", "그리드"], ["list", "리스트"], ["card", "카드"]];
-const OPT_LANGUAGE = [["ko", "한국어"], ["en", "English"]];
+const OPT_LANGUAGE = window.DogamI18n?.options || [["ko", "한국어"], ["en", "English"]];
 const TWEAKS_STORAGE_KEY = "dogam_tweaks";
 
 // 리듀서

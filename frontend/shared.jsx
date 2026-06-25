@@ -243,14 +243,19 @@ const SharedAlbumView = ({ token, authUser, apiFetch, showToast, onExit, onReque
   const currency = window.__currency || "원";
   const allItems = data ? data.items : [];
   const stat = { total: allItems.length, owned: allItems.filter((i) => i.owned).length };
+  const activeLanguage = window.DogamI18n?.getLanguage?.() || "ko";
   const filtered = React.useMemo(() => {
     let list = allItems;
     if (ownedFilter === "owned") list = list.filter((i) => i.owned);
     else if (ownedFilter === "missing") list = list.filter((i) => !i.owned);
-    const q = search.trim().toLowerCase();
-    if (q) list = list.filter((i) => [i.name, i.character, String(i.sequence ?? "")].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)));
+    const q = search.trim();
+    const matchesSearch = window.DogamI18n?.matchesSearch || ((values, query) => {
+      const needle = String(query || "").toLowerCase();
+      return values.some(v => String(v ?? "").toLowerCase().includes(needle));
+    });
+    if (q) list = list.filter((i) => matchesSearch([i.name, i.character, String(i.sequence ?? ""), i.rarity, i.type, ...(i.tags || [])], q, activeLanguage));
     return window.sortItemsByKey ? window.sortItemsByKey(list, sortKey, sortDir, () => null, (it) => String(it.sequence ?? "")) : list;
-  }, [allItems, ownedFilter, search, sortKey, sortDir]);
+  }, [allItems, ownedFilter, search, sortKey, sortDir, activeLanguage]);
 
   const postComment = async () => {
     const body = draft.trim();

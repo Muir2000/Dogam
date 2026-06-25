@@ -55,6 +55,8 @@ dogam/
 ## 스크립트 로드 순서 (Dogam.html)
 
 ```html
+lang/en.jsx     → 영어 언어팩 (window.DOGAM_LANGUAGE_PACKS.en)
+i18n.jsx        → 언어 선택·번역·검색 매칭 런타임 (window.DogamI18n)
 theme.jsx       → 토큰·헬퍼 (window.T, window.rarityColor, ...)
 data.jsx        → 샘플 DB (window.INITIAL_DB)
 atoms.jsx       → 공통 컴포넌트 (window.PBar, window.ImageInput, ...)
