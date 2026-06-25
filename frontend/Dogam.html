@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>도감 — Dogam</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* ── 디자인 토큰 (StyleSeed 규칙 → 다크 테마 변환). JS 토큰(theme.jsx R/SHADOW/MOTION)과 동일 스케일 ── */
+  :root {
+    --r-chip: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+    --ease: cubic-bezier(.22,.61,.36,1); --dur: .2s;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #080810;
+    color: #e0e0f0;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* 숫자 가독성 — 자릿수 폭 고정(tabular). 수량·가격·번호·수집률 열 정렬 (StyleSeed: 표 숫자 tabular) */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    overflow-x: hidden;            /* 가로 오버플로로 화면이 안 맞는 문제 방지 */
+  }
+  button { font-family: inherit; }
+  /* 접근성 — 모션 최소화 선호 시 모든 애니메이션/전환 사실상 정지 (StyleSeed: prefers-reduced-motion 존중) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  /* 모바일 주소창에 따라 100vh가 어긋나는 문제 → 동적 뷰포트 높이(미지원 시 100vh 폴백) */
+  .dogam-app-root { min-height: 100vh; min-height: 100dvh; }
+  /* 좁은 화면(안드로이드 등): 헤더·본문을 화면 폭에 맞게 축소 */
+  @media (max-width: 520px) {
+    .dogam-tab-text { display: none; }
+    .dogam-logo-sub { display: none; }
+    .dogam-header-stats { display: none !important; }
+    .dogam-header-inner { padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; }
+    .dogam-main { padding-left: 12px !important; padding-right: 12px !important; }
+  }
+  /* 좁은 화면: 아이템 그리드를 2열 고정으로 넓혀 한글 이름 잘림 완화(compact 밀도만 3열 유지) */
+  @media (max-width: 430px) {
+    .dogam-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+    .dogam-grid.dogam-grid-compact { grid-template-columns: repeat(3, 1fr) !important; }
+    .dogam-grid.dogam-grid-card { grid-template-columns: 1fr !important; }
+  }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<!-- 인앱 위키 마크다운 렌더 (도움말 뷰어) -->
+<script src="https://unpkg.com/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="theme.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="atoms.jsx"></script>
+<script type="text/babel" src="rarity.jsx"></script>
+<script type="text/babel" src="modals.jsx"></script>
+<script type="text/babel" src="sets.jsx"></script>
+<script type="text/babel" src="screens.jsx"></script>
+<script type="text/babel" src="sleeve.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="admin.jsx"></script>
+<script type="text/babel" src="bulkadd.jsx"></script>
+<script type="text/babel" src="help.jsx"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>

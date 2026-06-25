@@ -1,0 +1,32 @@
+# 환경변수 / 시크릿
+.env
+.env.*
+!.env.example
+.env.local
+*.local
+
+# 의존성
+node_modules/
+backend/node_modules/
+
+# 빌드 산출물
+dist/
+backend/dist/
+
+# 런타임 데이터 (DB / 업로드)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# 로그 / OS
+*.log
+.DS_Store
+Thumbs.db
+thumbs.db
+
+# 에디터 / 로컬 설정
+.vscode/
+.idea/
+.claude/
+.claude/settings.local.json

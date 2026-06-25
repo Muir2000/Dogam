@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도감 위키</title>
+<meta name="description" content="도감(Dogam) — 수집품 관리 웹 앱의 사용자·기획 안내 위키.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- 인앱 뷰어(help.jsx)와 동일하게 marked 로 .md 를 렌더 — 단일 소스(Wiki/*.md) 재사용 -->
+<script src="https://unpkg.com/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#080810; --sur:#0d0d1e; --sur2:#131326; --border:#1e1e38;
+    --text:#e0e0f0; --sub:#8888aa; --muted:#555570; --accent:#facc15;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:'Noto Sans KR','Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  a{ color:var(--accent); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+  .layout{ display:flex; min-height:100vh; max-width:1120px; margin:0 auto; }
+  nav.toc{
+    width:248px; flex-shrink:0; border-right:1px solid var(--border);
+    padding:18px 12px; position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--sur);
+  }
+  nav.toc .brand{ display:block; font-size:16px; font-weight:800; color:var(--text); padding:6px 10px 4px; }
+  nav.toc .tag{ display:block; font-size:11px; color:var(--muted); padding:0 10px 14px; }
+  nav.toc button{
+    display:block; width:100%; text-align:left; padding:8px 10px; margin-bottom:2px;
+    border-radius:8px; border:none; cursor:pointer; font-family:inherit; font-size:13px;
+    background:transparent; color:var(--sub); font-weight:500;
+  }
+  nav.toc button:hover{ background:rgba(255,255,255,.04); color:var(--text); }
+  nav.toc button.active{ background:rgba(250,204,21,.13); color:var(--accent); font-weight:700; }
+  nav.toc .home{ margin-top:14px; padding:8px 10px; font-size:12px; color:var(--muted); border-top:1px solid var(--border); }
+  main{ flex:1; min-width:0; padding:30px 38px 80px; }
+  .md{ font-size:14px; line-height:1.75; word-break:break-word; }
+  .md h1{ font-size:26px; font-weight:800; margin:2px 0 16px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+  .md h2{ font-size:20px; font-weight:800; margin:28px 0 10px; }
+  .md h3{ font-size:16px; font-weight:700; margin:20px 0 8px; color:var(--sub); }
+  .md p{ margin:9px 0; }
+  .md ul,.md ol{ margin:8px 0; padding-left:22px; }
+  .md li{ margin:3px 0; }
+  .md code{ background:var(--sur2); padding:1px 6px; border-radius:5px; font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:12.5px; color:var(--accent); }
+  .md pre{ background:var(--sur2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; overflow:auto; margin:12px 0; }
+  .md pre code{ background:none; padding:0; color:var(--text); font-size:12px; line-height:1.6; }
+  .md table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:13px; display:block; overflow-x:auto; }
+  .md th,.md td{ border:1px solid var(--border); padding:6px 10px; text-align:left; }
+  .md th{ background:var(--sur2); font-weight:700; }
+  .md blockquote{ margin:12px 0; padding:6px 14px; border-left:3px solid var(--accent); background:rgba(250,204,21,.07); border-radius:0 8px 8px 0; color:var(--sub); }
+  .md hr{ border:none; border-top:1px solid var(--border); margin:22px 0; }
+  .md img{ max-width:100%; border-radius:8px; }
+  .err{ color:var(--muted); font-size:14px; line-height:1.7; }
+  @media (max-width:720px){
+    .layout{ flex-direction:column; }
+    nav.toc{ width:auto; height:auto; position:static; border-right:none; border-bottom:1px solid var(--border); }
+    main{ padding:20px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc">
+    <span class="brand">📖 도감 위키</span>
+    <span class="tag">수집품 관리 앱 · 사용자 안내</span>
+  </nav>
+  <main><div class="md" id="content"><p class="err">불러오는 중…</p></div></main>
+</div>
+<script>
+(function(){
+  var toc = document.getElementById("toc");
+  var content = document.getElementById("content");
+  var pages = [];
+
+  function renderMd(md){
+    if (window.marked && typeof window.marked.parse === "function") return window.marked.parse(md);
+    var esc = String(md).replace(/[&<]/g, function(c){ return c === "&" ? "&amp;" : "&lt;"; });
+    return "<pre style='white-space:pre-wrap'>" + esc + "</pre>";
+  }
+
+  function highlight(file){
+    var btns = toc.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-file") === file);
+    }
+  }
+
+  function find(file){
+    for (var i = 0; i < pages.length; i++) { if (pages[i].file === file) return pages[i]; }
+    return null;
+  }
+
+  function load(file){
+    var hit = find(file) || pages[0];
+    if (!hit) return;
+    highlight(hit.file);
+    content.innerHTML = "<p class='err'>불러오는 중…</p>";
+    fetch("./" + encodeURIComponent(hit.file))
+      .then(function(r){ if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then(function(md){
+        content.innerHTML = renderMd(md);
+        window.scrollTo(0, 0);
+        document.title = hit.title + " — 도감 위키";
+      })
+      .catch(function(){ content.innerHTML = "<p class='err'>문서를 불러오지 못했어요.</p>"; });
+  }
+
+  // 해시(#파일명) 기반 라우팅 — 각 문서가 공유 가능한 고유 URL을 가진다.
+  function go(file){
+    if (decodeURIComponent(location.hash.slice(1)) === file) load(file); // 같은 페이지 → 강제 재렌더
+    else location.hash = file;                                            // → hashchange 가 load 호출
+  }
+  window.addEventListener("hashchange", function(){
+    load(decodeURIComponent(location.hash.slice(1)));
+  });
+
+  // 본문 링크 가로채기: 위키 .md → 뷰어 내 전환, 외부 http → 새 탭. (인앱 뷰어와 동일 동작)
+  content.addEventListener("click", function(e){
+    var a = e.target.closest ? e.target.closest("a") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#") return; // 문서 내 앵커 → 브라우저 기본 동작
+    var tail = decodeURIComponent(href.split("#")[0].split("/").pop() || "");
+    var hit = find(tail);
+    e.preventDefault();
+    if (hit && /\.md$/i.test(href)) { go(hit.file); return; }
+    if (/^https?:/i.test(href)) window.open(href, "_blank", "noopener");
+    // 그 외(../docs/ 등 비공개 개발 문서 링크)는 무시 — 위키만 공개 대상.
+  });
+
+  fetch("./manifest.json")
+    .then(function(r){ if (!r.ok) throw new Error("manifest " + r.status); return r.json(); })
+    .then(function(m){
+      pages = (m && m.pages) || [];
+      for (var i = 0; i < pages.length; i++) {
+        (function(p){
+          var b = document.createElement("button");
+          b.textContent = p.title;
+          b.setAttribute("data-file", p.file);
+          b.onclick = function(){ go(p.file); };
+          toc.appendChild(b);
+        })(pages[i]);
+      }
+      var home = document.createElement("a");
+      home.className = "home"; home.href = "/"; home.textContent = "← 도감 앱으로";
+      toc.appendChild(home);
+      var initial = decodeURIComponent(location.hash.slice(1)) || (pages[0] && pages[0].file);
+      if (initial) load(initial);
+      else content.innerHTML = "<p class='err'>표시할 문서가 없습니다.</p>";
+    })
+    .catch(function(){
+      content.innerHTML = "<p class='err'>위키 매니페스트를 불러오지 못했어요. 배포(도커) 환경의 <code>/wiki/</code> 경로에서 접근하세요. (로컬 개발 모드에서는 <code>/wiki/</code> 가 서빙되지 않을 수 있어요.)</p>";
+    });
+})();
+</script>
+</body>
+</html>

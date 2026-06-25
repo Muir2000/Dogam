@@ -1,0 +1,35 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# native 모듈(better-sqlite3, sharp) 빌드에 필요한 도구
+RUN apk add --no-cache python3 make g++
+
+COPY backend/package.json ./
+# devDependencies 포함 전체 설치 (tsc 빌드용)
+RUN npm install
+
+COPY backend/ .
+RUN npm run build
+
+# ── 런타임 이미지 ──────────────────────────────────────────
+FROM node:20-alpine
+
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+COPY backend/package.json ./
+RUN npm install --omit=dev
+
+# 빌드 결과물만 복사
+COPY --from=builder /app/dist ./dist
+
+RUN mkdir -p /app/data/db /app/data/uploads
+
+EXPOSE 3001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- http://localhost:3001/api/health || exit 1
+
+CMD ["node", "dist/index.js"]

@@ -1,0 +1,37 @@
+# 시크릿 / 환경변수
+.env
+.env.*
+!.env.example
+*.local
+
+# 의존성 / 빌드 산출물 (이미지 내부에서 재설치·재빌드)
+node_modules/
+backend/node_modules/
+dist/
+backend/dist/
+
+# 런타임 데이터 (볼륨으로 마운트)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# 문서 / 부가 자료 (이미지에 불필요; Wiki/는 인앱 도움말에 필요하므로 유지)
+README.md
+docs/
+
+# Docker 메타
+Dockerfile
+Dockerfile.api
+docker-compose.yml
+.dockerignore
+
+# 버전 관리 / 에디터
+.git/
+.claude/
+
+# 기타
+*.log
+.DS_Store
+Thumbs.db
+thumbs.db
