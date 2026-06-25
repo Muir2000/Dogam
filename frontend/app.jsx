@@ -46,12 +46,15 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "showTags": true,
   "showPrice": true,
   "currency": "원",
+  "language": "ko",
   "novelEffects": true
 }/*EDITMODE-END*/;
 
 // 외관/표시 옵션 목록 — 설정 화면과 Tweaks 패널이 공유(중복 제거·단일 소스)
 const OPT_DENSITY  = [["compact", "조밀"], ["normal", "보통"], ["spacious", "여유"]];
 const OPT_VIEWMODE = [["grid", "그리드"], ["list", "리스트"], ["card", "카드"]];
+const OPT_LANGUAGE = [["ko", "한국어"], ["en", "English"]];
+const TWEAKS_STORAGE_KEY = "dogam_tweaks";
 
 // 리듀서
 const reducer = (db, action) => {
@@ -299,11 +302,25 @@ async function apiFetch(path, opts = {}, retry = true) {
 window.apiFetch = apiFetch;
 
 const useTweaksLocal = (defaults) => {
-  const [tweaks, setTweaks] = React.useState(defaults);
+  const [tweaks, setTweaks] = React.useState(() => {
+    let stored = {};
+    let storedLanguage = null;
+    const normalizeLanguage = window.DogamI18n?.normalizeLanguage || ((v) => v === "en" ? "en" : "ko");
+    try {
+      stored = JSON.parse(localStorage.getItem(TWEAKS_STORAGE_KEY) || "{}");
+      storedLanguage = localStorage.getItem(window.DogamI18n?.STORAGE_KEY || "dogam_language");
+    } catch {}
+    const language = normalizeLanguage(stored.language || storedLanguage || defaults.language);
+    return { ...defaults, ...stored, language };
+  });
   const setTweak = React.useCallback((kOrObj, v) => {
     setTweaks(prev => {
       const edits = typeof kOrObj === "string" ? { [kOrObj]: v } : kOrObj;
       const next = { ...prev, ...edits };
+      try { localStorage.setItem(TWEAKS_STORAGE_KEY, JSON.stringify(next)); } catch {}
+      if (Object.prototype.hasOwnProperty.call(edits, "language")) {
+        window.DogamI18n?.setLanguage(next.language);
+      }
       try { window.parent.postMessage({ type: "__edit_mode_set_keys", edits }, "*"); } catch {}
       return next;
     });
@@ -352,6 +369,10 @@ const App = () => {
   }, [tweaks.theme, tweaks.accentColor]);
   window.__theme = theme;
   window.__currency = tweaks.currency ?? "원";
+  window.__dogamLanguage = window.DogamI18n?.normalizeLanguage(tweaks.language) || "ko";
+  React.useEffect(() => {
+    window.DogamI18n?.setLanguage(tweaks.language);
+  }, [tweaks.language]);
 
   // 네비게이션 상태
   const [tab, setTab] = React.useState("master"); // master / album / sleeve
@@ -1312,6 +1333,10 @@ const SettingsView = ({ db, setModal, tweaks, setTweak, onClose, dispatch, showT
       {settingsTab === "share" && (window.ShareManager ? <window.ShareManager showToast={showToast}/> : null)}
       {settingsTab === "appearance" && (
         <SettingSection title="외관" icon="🎨">
+          <SettingRow label="언어" hint="앱 표시 언어">
+            <RadioGroup value={tweaks.language || "ko"} onChange={v => setTweak("language", v)}
+              options={OPT_LANGUAGE}/>
+          </SettingRow>
           <SettingRow label="테마" hint="앱 전체 배경 모드">
             <RadioGroup value={tweaks.theme} onChange={v => setTweak("theme", v)}
               options={[["dark","다크"],["light","라이트"]]}/>
@@ -1668,6 +1693,8 @@ const DogamTweaks = ({ tweaks, setTweak }) => {
   return (
     <TweaksPanel title="Tweaks · 도감">
       <TweakSection title="외관">
+        <TweakRadio label="언어" value={tweaks.language || "ko"} onChange={v => setTweak("language", v)}
+          options={OPT_LANGUAGE}/>
         <TweakRadio label="테마" value={tweaks.theme} onChange={v => setTweak("theme", v)}
           options={[["dark","다크"],["light","라이트"]]}/>
         <TweakColor label="액센트" value={tweaks.accentColor} onChange={v => setTweak("accentColor", v)}
